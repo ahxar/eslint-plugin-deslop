@@ -49,6 +49,21 @@ ruleTester.run('no-obvious-comments', rule, {
 
   invalid: [
     {
+      code: 'function f() {\n  let a = 0 // set a\n  let b = 1\n}',
+      errors: [{ messageId: 'obviousComment' }],
+      output: 'function f() {\n  let a = 0\n  let b = 1\n}',
+    },
+    {
+      code: 'function f(v) {\r\n  if (!v) return\t// return early\r\n  work(v)\r\n}',
+      errors: [{ messageId: 'obviousComment' }],
+      output: 'function f(v) {\r\n  if (!v) return\r\n  work(v)\r\n}',
+    },
+    {
+      code: 'function f() { return /* return value */1 }',
+      errors: [{ messageId: 'obviousComment' }],
+      output: 'function f() { return 1 }',
+    },
+    {
       code: `
         function getUserName(user) {
           // Get user name
