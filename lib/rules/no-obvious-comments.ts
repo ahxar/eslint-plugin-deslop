@@ -90,15 +90,16 @@ const rule: Rule.RuleModule = {
             const end =
               commentRange[1] + (newlineMatch ? newlineMatch[0].length : 0)
 
-            const textBefore = sourceCode.text.substring(0, start)
-            const lineStart = textBefore.lastIndexOf('\n') + 1
-            const leadingWhitespace = textBefore.substring(lineStart, start)
+            const lineStart = start - sourceCode.getLocFromIndex(start).column
+            const prefix = sourceCode.text.substring(lineStart, start)
 
-            if (leadingWhitespace.trim() === '') {
+            if (prefix.trim() === '') {
               return fixer.removeRange([lineStart, end])
             }
 
-            return fixer.removeRange([start, end])
+            // After code the line break may be significant, e.g. after return.
+            const from = newlineMatch ? lineStart + prefix.trimEnd().length : start
+            return fixer.removeRange([from, commentRange[1]])
           },
         })
       })
